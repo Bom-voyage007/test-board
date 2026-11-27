@@ -1,0 +1,28 @@
+<!DOCTYPE html>
+<html lang="ja">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>{% block title %}テスト前しつもん箱{% endblock %}</title>
+  <link rel="stylesheet" href="{{ url_for('static', filename='style.css') }}">
+</head>
+<body>
+  <header class="site-header">
+    <a href="{{ url_for('index') }}" class="logo">📮 テスト前しつもん箱</a>
+    {% if days_left is not none %}
+      <div class="countdown">
+        {% if days_left > 0 %}{{ test_name }}まで <strong>あと{{ days_left }}日</strong>
+        {% elif days_left == 0 %}<strong>今日から{{ test_name }}！</strong>
+        {% else %}{{ test_name }}おつかれさま！{% endif %}
+      </div>
+    {% endif %}
+  </header>
+  {% if demo_mode %}
+    <p class="demo">お試しモード：接続文字列が設定されていないため、投稿はメモリに保存されます（再起動で消えます）</p>
+  {% endif %}
+  <main>
+    {% block content %}{% endblock %}
+  </main>
+  <footer>わからないは、はずかしくない。みんなで聞いて、みんなで解こう。</footer>
+</body>
+</html>

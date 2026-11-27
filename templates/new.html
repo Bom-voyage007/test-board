@@ -1,0 +1,33 @@
+{% extends "base.html" %}
+{% block title %}質問する｜テスト前しつもん箱{% endblock %}
+{% block content %}
+<h1>質問する</h1>
+{% if error %}<p class="error">{{ error }}</p>{% endif %}
+<form method="post" enctype="multipart/form-data" class="post-form">
+  <label>科目 <span class="req">必須</span>
+    <select name="subject" required>
+      {% set selected = form.get('subject') or preset %}
+      {% for s in subjects %}
+        <option {{ 'selected' if selected == s }}>{{ s }}</option>
+      {% endfor %}
+    </select>
+  </label>
+  <label>テスト範囲
+    <input name="scope" maxlength="40" value="{{ form.get('scope', '') }}" placeholder="例：教科書 p.48〜62、ワーク 3章">
+  </label>
+  <label>タイトル <span class="req">必須</span>
+    <input name="title" maxlength="60" required value="{{ form.get('title', '') }}" placeholder="例：平方完成のやり方がわからない">
+  </label>
+  <label>質問内容 <span class="req">必須</span>
+    <textarea name="body" rows="6" maxlength="1000" required placeholder="どこまでわかって、どこからわからないかを書くと答えてもらいやすいよ">{{ form.get('body', '') }}</textarea>
+  </label>
+  <label>画像（問題やノートの写真など・5MBまで）
+    <input type="file" name="image" accept="image/png,image/jpeg,image/gif,image/webp">
+  </label>
+  <label>ニックネーム
+    <input name="nickname" maxlength="20" value="{{ form.get('nickname', '') }}" placeholder="空欄なら「名無しの受験生」">
+  </label>
+  <p class="note">本名・クラス・連絡先など、個人がわかる情報は書かないでね。</p>
+  <button type="submit" class="btn primary">質問を投稿する</button>
+</form>
+{% endblock %}

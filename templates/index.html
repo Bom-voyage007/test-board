@@ -1,0 +1,51 @@
+{% extends "base.html" %}
+{% block content %}
+<nav class="subject-tabs">
+  <a href="{{ url_for('index') }}" class="{{ 'active' if not subject }}">すべて</a>
+  {% for s in subjects %}
+    <a href="{{ url_for('index', subject=s) }}" class="{{ 'active' if subject == s }}">
+      {{ s }}{% if open_counts[s] %}<span class="badge">{{ open_counts[s] }}</span>{% endif %}
+    </a>
+  {% endfor %}
+</nav>
+
+<div class="toolbar">
+  <form method="get" class="filters">
+    <input type="hidden" name="subject" value="{{ subject }}">
+    <input type="search" name="q" value="{{ keyword }}" placeholder="キーワード（例：二次関数）">
+    <select name="sort">
+      <option value="new" {{ 'selected' if sort == 'new' }}>新しい順</option>
+      <option value="metoo" {{ 'selected' if sort == 'metoo' }}>「私も知りたい」が多い順</option>
+      <option value="noanswer" {{ 'selected' if sort == 'noanswer' }}>回答が少ない順</option>
+    </select>
+    <label><input type="checkbox" name="open" value="1" {{ 'checked' if only_open }}> 未解決のみ</label>
+    <button type="submit">絞り込む</button>
+  </form>
+  <a class="btn primary" href="{{ url_for('new_question', subject=subject) }}">＋ 質問する</a>
+</div>
+
+{% if questions %}
+  <ul class="question-list">
+  {% for q in questions %}
+    <li class="card {{ 'solved' if q.solved }}">
+      <a href="{{ url_for('detail', qid=q.RowKey) }}">
+        <div class="meta">
+          <span class="subject s-{{ subjects.index(q.subject) if q.subject in subjects else 6 }}">{{ q.subject }}</span>
+          {% if q.scope %}<span class="scope">範囲：{{ q.scope }}</span>{% endif %}
+          {% if q.solved %}<span class="solved-tag">✔ 解決済み</span>{% endif %}
+          {% if q.image %}<span class="has-image">🖼</span>{% endif %}
+        </div>
+        <h2>{{ q.title }}</h2>
+        <div class="stats">
+          <span>🙋 私も知りたい {{ q.metoo or 0 }}</span>
+          <span>💬 回答 {{ q.answer_count or 0 }}</span>
+          <span class="date">{{ q.nickname }}・{{ q.created }}</span>
+        </div>
+      </a>
+    </li>
+  {% endfor %}
+  </ul>
+{% else %}
+  <p class="empty">まだ質問はありません。最初の質問をしてみよう！</p>
+{% endif %}
+{% endblock %}

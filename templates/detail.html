@@ -1,0 +1,60 @@
+{% extends "base.html" %}
+{% block title %}{{ q.title }}｜テスト前しつもん箱{% endblock %}
+{% block content %}
+<p><a href="{{ url_for('index', subject=q.subject) }}">← {{ q.subject }}の質問一覧へ</a></p>
+
+<article class="question card {{ 'solved' if q.solved }}">
+  <div class="meta">
+    <span class="subject s-{{ subjects.index(q.subject) if q.subject in subjects else 6 }}">{{ q.subject }}</span>
+    {% if q.scope %}<span class="scope">範囲：{{ q.scope }}</span>{% endif %}
+    {% if q.solved %}<span class="solved-tag">✔ 解決済み</span>{% endif %}
+  </div>
+  <h1>{{ q.title }}</h1>
+  <p class="body">{{ q.body }}</p>
+  {% if q.image %}
+    <a href="{{ url_for('image', name=q.image) }}" target="_blank"><img src="{{ url_for('image', name=q.image) }}" alt="質問の画像" class="post-image"></a>
+  {% endif %}
+  <p class="date">{{ q.nickname }}・{{ q.created }}</p>
+
+  <div class="actions">
+    <form method="post" action="{{ url_for('metoo', qid=q.RowKey) }}">
+      <button type="submit" class="btn metoo" {{ 'disabled' if pressed }}>
+        🙋 私も知りたい {{ q.metoo or 0 }}{% if pressed %}（押しました）{% endif %}
+      </button>
+    </form>
+    {% if not q.solved %}
+      <form method="post" action="{{ url_for('solve', qid=q.RowKey) }}" onsubmit="return confirm('この質問を「解決済み」にしますか？');">
+        <button type="submit" class="btn">✔ 解決した！</button>
+      </form>
+    {% endif %}
+  </div>
+</article>
+
+<h2 id="answers">回答 {{ answers|length }}件</h2>
+{% for a in answers %}
+  <div class="answer card">
+    <p class="body">{{ a.body }}</p>
+    {% if a.image %}
+      <a href="{{ url_for('image', name=a.image) }}" target="_blank"><img src="{{ url_for('image', name=a.image) }}" alt="回答の画像" class="post-image"></a>
+    {% endif %}
+    <p class="date">{{ a.nickname }}・{{ a.created }}</p>
+  </div>
+{% else %}
+  <p class="empty">まだ回答がありません。わかる人は教えてあげよう！</p>
+{% endfor %}
+
+<h2>回答する</h2>
+{% if error %}<p class="error">{{ error }}</p>{% endif %}
+<form method="post" action="{{ url_for('answer', qid=q.RowKey) }}" enctype="multipart/form-data" class="post-form" id="answer-form">
+  <label>回答 <span class="req">必須</span>
+    <textarea name="body" rows="5" maxlength="1000" required placeholder="答えだけでなく、考え方も書くと喜ばれるよ"></textarea>
+  </label>
+  <label>画像（途中式の写真など・5MBまで）
+    <input type="file" name="image" accept="image/png,image/jpeg,image/gif,image/webp">
+  </label>
+  <label>ニックネーム
+    <input name="nickname" maxlength="20" placeholder="空欄なら「名無しの受験生」">
+  </label>
+  <button type="submit" class="btn primary">回答を投稿する</button>
+</form>
+{% endblock %}

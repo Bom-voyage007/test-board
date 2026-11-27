@@ -1,0 +1,12 @@
+# 仮想環境
+venv/
+.venv/
+
+# Python のキャッシュ
+__pycache__/
+*.pyc
+
+# 接続文字列や秘密情報（絶対に push しない）
+.env
+*.PublishSettings
+*.publishsettings
